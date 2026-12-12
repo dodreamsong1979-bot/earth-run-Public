@@ -670,8 +670,8 @@ function fillNames(){
   var opts='<option value="">이름 선택</option>'+names.map(function(n){return '<option'+(n===my?' selected':'')+'>'+esc(n)+'</option>'}).join('')+'<option value="__new">+ 새 멤버 추가</option>';
   $('f-name').innerHTML=opts;
   $('m-name').innerHTML=names.map(function(n){return '<option'+(n===my?' selected':'')+'>'+esc(n)+'</option>'}).join('');
-  if(!$('f-date').value)setMonthEnd(defaultMonthOffset());
-  $('f-ends').innerHTML=[-1,0].map(function(o){var k=addMonths(monthKey(new Date()),o);return '<button class="chip" onclick="setMonthEnd('+o+')">'+mLabel(k)+' 말일 ('+shortDate(monthRange(k)[1])+')</button>'}).join('');
+  if(!$('f-date').value)$('f-date').value=ymd(new Date()); // 기본은 오늘
+  $('f-ends').innerHTML='<button class="chip" onclick="$(\'f-date\').value=ymd(new Date())">오늘 ('+shortDate(ymd(new Date()))+')</button>'+[-1,0].map(function(o){var k=addMonths(monthKey(new Date()),o);return '<button class="chip" onclick="setMonthEnd('+o+')">'+mLabel(k)+' 말일 ('+shortDate(monthRange(k)[1])+')</button>'}).join('');
   // 종목 칩
   var cnt={};DATA.records.forEach(function(r){if(r.t)cnt[r.t]=(cnt[r.t]||0)+1});
   var types=['걷기 / 달리기','수영','자전거','등산'];
