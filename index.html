@@ -534,7 +534,7 @@ function ocrParse(text){
 function ocrRender(){
   $('ocr-list').innerHTML=OCR.items.map(function(it){
     var tx=it.st==='wait'?'기다리는 중…':it.st==='run'?'<span class="ocr-spin"></span>사진을 읽는 중… (처음엔 10초쯤 걸려요)':
-      it.st==='ok'?'<b>거리를 읽었어요</b>'+(it.guess?' · 맞는지 꼭 확인해 주세요':'')+(it.date?'<br>날짜 '+shortDate(it.date):'')+(it.kcal?' · '+it.kcal+'kcal':''):
+      it.st==='ok'?'<b>거리를 읽었어요</b>'+(it.guess?' · 맞는지 꼭 확인해 주세요':'')+'<br>날짜 '+(it.date?shortDate(it.date):'오늘')+' · '+fmt(ocrKcal(it),0)+'kcal'+(it.kcal?'':' (추정)'):
       '<b>거리를 못 찾았어요</b><br>'+(it.msg?esc(it.msg):'오른쪽 칸에 직접 적어 주세요');
     return '<div class="ocr-it"><img src="'+it.url+'" alt="" onclick="$(\'lb-img\').src=this.src;$(\'lb\').style.display=\'flex\'"><div class="tx">'+tx+'</div>'+
       (it.st==='ok'||it.st==='fail'?'<input type="number" inputmode="decimal" step="0.01" min="0" value="'+esc(it.km)+'" placeholder="km" oninput="ocrEdit('+it.id+',this.value)">':'')+
@@ -544,20 +544,21 @@ function ocrRender(){
 }
 function ocrSum(){
   var ok=OCR.items.filter(function(i){return parseFloat(i.km)>0});
-  $('ocr-sum').innerHTML=ok.length?'<div class="ocr-sum"><span>'+(ok.length>1?'사진 '+ok.length+'장 합계':'읽은 거리')+'</span><b>'+fmt(ocrTotal(),2)+' km</b></div><div class="hint">👇 아래 거리 칸에 넣어 두었어요. 숫자가 맞는지 보고, 이름·날짜 확인 후 <b>기록 저장하기</b>를 눌러 주세요. (틀리면 위 칸에서 고치면 돼요)</div>':'';
+  $('ocr-sum').innerHTML=ok.length?'<div class="ocr-sum"><span>'+(ok.length>1?'사진 '+ok.length+'장 합계':'읽은 거리')+'</span><b>'+fmt(ocrTotal(),2)+' km</b></div><div class="hint">👇 아래 거리 칸에 넣어 두었어요. 숫자가 맞는지 보고, 이름·날짜 확인 후 (날짜가 사진에 없으면 오늘, 칼로리가 없으면 65kg 남자 평균으로 넣어요) <b>기록 저장하기</b>를 눌러 주세요. (틀리면 위 칸에서 고치면 돼요)</div>':'';
 }
 function ocrTotal(){var s=0;OCR.items.forEach(function(i){s+=parseFloat(i.km)||0});return Math.round(s*100)/100}
 function ocrEdit(id,v){OCR.items.forEach(function(i){if(i.id===id)i.km=v});ocrSum();ocrApply()}
 function ocrDel(id){OCR.items=OCR.items.filter(function(i){return i.id!==id});OCR.queue=OCR.queue.filter(function(i){return i.id!==id});ocrRender();ocrApply()}
 // 읽은 값을 아래 기록 칸에 채우기 (저장은 사용자가 확인 후 직접)
+var KCAL_PER_KM=65; // 사진에 칼로리가 없을 때: 몸무게 65kg 남자 달리기 평균 (약 1kcal × 몸무게kg × km)
+function ocrKcal(i){var km=parseFloat(i.km)||0;return i.kcal?+i.kcal:Math.round(km*KCAL_PER_KM)}
 function ocrApply(){
   var tot=ocrTotal();
   $('f-km').value=tot>0?tot:'';
-  var kc=0,dates=[];OCR.items.forEach(function(i){if(parseFloat(i.km)>0){kc+=+i.kcal||0;if(i.date)dates.push(i.date)}});
-  if(kc>0)$('f-kcal').value=kc;
-  // 사진이 1장이고 날짜가 찍혀 있으면 그 날짜로 (여러 장이면 그대로 두어 말일 합계로)
-  var n=OCR.items.filter(function(i){return parseFloat(i.km)>0}).length;
-  if(n===1&&dates.length===1)$('f-date').value=dates[0];
+  var kc=0,dates=[],n=0;OCR.items.forEach(function(i){if(parseFloat(i.km)>0){n++;kc+=ocrKcal(i);if(i.date)dates.push(i.date)}});
+  $('f-kcal').value=kc>0?kc:'';
+  // 날짜: 사진에 찍힌 날짜(여러 장이면 가장 최근), 없으면 오늘
+  if(n)$('f-date').value=dates.length?dates.sort().pop():ymd(new Date());
 }
 function confirmBig(km){toast('거리가 너무 커요 ('+fmt(km)+'km). 단위를 확인해 주세요.',3000);return false}
 
