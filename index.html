@@ -393,23 +393,38 @@ function go(p){
 
 /* ---------- 서버 통신 ---------- */
 function hasGAS(){return typeof google!=='undefined'&&google.script&&google.script.run}
-function load(){
-  $('loading').style.display='flex';
+var CACHE_KEY='earthRunData_v1';
+function load(bg){
+  // 휴대폰에 저장해 둔 지난번 기록이 있으면 먼저 바로 보여주고, 최신 기록은 뒤에서 불러와요
+  var shown=false;
+  if(!bg&&!DATA._loaded){try{var c=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');if(c&&c.d){onData(c.d,true);shown=true}}catch(e){}}
+  if(!shown&&!DATA._loaded)$('loading').style.display='flex';
+  var rf=document.querySelector('header .rf');if(rf)rf.textContent='↻ 불러오는 중';
+  var fail=function(e){
+    if(rf)rf.textContent='↻ 새로고침';
+    if(DATA._loaded){toast('최신 기록을 불러오지 못했어요.<br>잠시 후 새로고침을 눌러 주세요.',3000);return}
+    $('loading').style.display='flex';
+    $('loading').innerHTML='<div class="g">😥</div><div style="margin-top:12px">불러오기 실패: '+esc(e.message||e)+'</div><button class="btn" style="width:auto;padding:10px 20px" onclick="load()">다시 시도</button>';
+  };
+  var ok=function(d){if(rf)rf.textContent='↻ 새로고침';onData(d)};
   if(window.API_URL){
-    fetch(window.API_URL+'?api=data&t='+Date.now()).then(function(r){return r.json()}).then(function(d){if(d.error)throw new Error(d.error);onData(d)}).catch(function(e){
-      $('loading').innerHTML='<div class="g">😥</div><div style="margin-top:12px">불러오기 실패: '+esc(e.message||e)+'</div><button class="btn" style="width:auto;padding:10px 20px" onclick="load()">다시 시도</button>';
-    });
+    fetch(window.API_URL+'?api=data&t='+Date.now()).then(function(r){return r.json()}).then(function(d){if(d.error)throw new Error(d.error);ok(d)}).catch(fail);
   } else if(hasGAS()){
-    google.script.run.withSuccessHandler(onData).withFailureHandler(function(e){
-      $('loading').innerHTML='<div class="g">😥</div><div style="margin-top:12px">불러오기 실패: '+esc(e.message||e)+'</div>';
-    }).getData();
-  } else if(window.DEMO_DATA){ setTimeout(function(){onData(window.DEMO_DATA)},200) }
+    google.script.run.withSuccessHandler(ok).withFailureHandler(fail).getData();
+  } else if(window.DEMO_DATA){ setTimeout(function(){ok(window.DEMO_DATA)},200) }
 }
-function onData(d){
-  DATA={records:(d.records||[]).map(function(r){return {d:r[0],n:r[1],t:r[2],km:+r[3]||0,kcal:+r[4]||0}}),names:d.names||[]};
-  DATA.records.sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0});
+function onData(d,fromCache){
+  var raw=JSON.stringify(d);
+  if(!fromCache){try{localStorage.setItem(CACHE_KEY,JSON.stringify({t:Date.now(),d:d}))}catch(e){}}
   $('loading').style.display='none';
+  if(DATA._raw===raw)return; // 바뀐 게 없으면 화면 그대로
+  var keepName=$('f-name').value,keepType=state.type;
+  DATA={records:(d.records||[]).map(function(r){return {d:r[0],n:r[1],t:r[2],km:+r[3]||0,kcal:+r[4]||0}}),names:d.names||[],_raw:raw,_loaded:true};
+  DATA.records.sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0});
   renderAll();
+  // 입력하던 이름은 그대로 두기
+  if(keepName&&Array.prototype.some.call($('f-name').options,function(o){return o.value===keepName}))$('f-name').value=keepName;
+  state.type=keepType;
 }
 function submitRec(){
   var name=$('f-name').value==='__new'?$('f-newname').value.trim():$('f-name').value;
@@ -819,7 +834,7 @@ function makeSnow(){
 makeSnow();
 
 $('f-name').addEventListener('change',function(){$('f-newname').style.display=this.value==='__new'?'block':'none'});
-window.addEventListener('load',load);
+load(); // 사진 등을 기다리지 않고 바로 시작
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
 </script>
 </body>
