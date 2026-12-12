@@ -722,15 +722,30 @@ var XMAS_YEAR = 2026;        // 결산할 해
 var XMAS_ON = true;          // 특집을 끄려면 false 로 바꾸세요
 // 리캡 슬라이드: [사진, 큰 글씨, 작은 글씨]. {tot} {top1} {top1km} {best} {bestkm} {cnt} {busan} {mara} {left} 는 자동 숫자로 바뀌어요.
 var XMAS_PHOTOS = [
-  ['photos/tree1.jpg','🎄 Merry Christmas!','2026년, 지구한바퀴가 함께 달린 한 해를 돌아봐요'],
+  ['photos/tree1.jpg','🎄 Merry Christmas!','2026년, 지구한바퀴가 함께 달린 한 해를 돌아봐요','xmas'],
   ['photos/summit.jpg','올해 우리가 달린 거리','무려 <b>{tot}km</b>! 서울↔부산 <b>{busan}번</b>이에요'],
   ['photos/selfie.jpg','같이 걷고, 같이 오르고','기록 <b>{cnt}건</b> · 마라톤 풀코스 <b>{mara}회</b>만큼'],
   ['photos/jump.jpg','🔥 최고의 달은 {best}월','한 달에 <b>{bestkm}km</b>, 우리 팀 최고 기록!'],
-  ['photos/tree2.jpg','👑 올해의 러너 {top1}','혼자서 <b>{top1km}km</b>를 달렸어요'],
+  ['photos/tree2.jpg','👑 올해의 러너 {top1}','혼자서 <b>{top1km}km</b>를 달렸어요','xmas'],
   ['photos/group.jpg','함께라서 멀리 왔어요','친구들, 올해도 정말 고마워요 🧡'],
+  ['photos/chuncheon.jpg','🏅 춘천마라톤 완주!','가을 호반길을 달린 우리, 정말 멋져요'],
+  ['photos/trail.jpg','⛰️ 장수 트레일 레이스','오르막도 내리막도 함께 달렸어요'],
+  ['photos/friends.jpg','👟 오늘도 한 바퀴 더','함께 모이면 지구도 돌 수 있어요'],
   ['photos/cheer.gif','🙌 2027년에도 화이팅!','지구 한 바퀴까지 남은 <b>{left}km</b>, 같이 가요','fit'],
-  ['photos/tree3.jpg','Happy New Year ✨','2027년에 더 멀리, 더 즐겁게 달려요!']
+  ['photos/tree3.jpg','Happy New Year ✨','2027년에 더 멀리, 더 즐겁게 달려요!','xmas']
 ];
+// 열 때마다 순서를 섞어요. 'xmas' 표시한 성탄 사진은 서로 붙어 나오지 않게 해요.
+function shufflePhotos(arr){
+  var best=arr.slice();
+  for(var t=0;t<300;t++){
+    var a=arr.slice();
+    for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=a[i];a[i]=a[j];a[j]=x}
+    var ok=true;for(i=0;i<a.length;i++){var n=a[(i+1)%a.length];if(a[i][3]==='xmas'&&n[3]==='xmas'){ok=false;break}}
+    if(ok)return a;best=a;
+  }
+  return best;
+}
+XMAS_PHOTOS=shufflePhotos(XMAS_PHOTOS);
 
 function renderXmas(){
   if(!XMAS_ON){$('xmas').style.display='none';document.body.classList.remove('xmas');return}
