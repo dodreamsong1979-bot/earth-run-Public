@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ff6b2c">
+<meta name="theme-color" content="#b3122e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -82,9 +82,55 @@ input:focus,select:focus{outline:2px solid var(--or2);border-color:transparent}
 .hint{font-size:12px;color:var(--mut);margin-top:8px;line-height:1.5}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:6px}
 .tabs .chip{white-space:nowrap}
+
+/* ===== 2026 연말 결산 · 크리스마스 특집 ===== */
+body.xmas header{background:linear-gradient(135deg,#b3122e,#d62839 55%,#1f7a4d)}
+body.xmas header h1:after{content:" 🎄"}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:999;overflow:hidden}
+#snow i{position:absolute;top:-20px;color:#fff;font-style:normal;opacity:.85;animation:fall linear infinite;text-shadow:0 0 4px rgba(120,150,200,.6)}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.xm-hero{background:radial-gradient(circle at 20% 0%,#2e8b57 0%,#0f4d2f 60%,#0a3622 100%);color:#fff;position:relative;overflow:hidden;text-align:center;padding:22px 16px 18px}
+.xm-hero:before{content:"❄ ✦ ❅ ✧ ❆ ✦ ❄ ✧ ❅";position:absolute;top:6px;left:0;right:0;font-size:12px;letter-spacing:10px;opacity:.35}
+.xm-hero .tag{display:inline-block;background:#d62839;border-radius:20px;padding:4px 12px;font-size:12px;font-weight:700;margin-top:8px}
+.xm-hero h2{color:#fff;font-size:22px;margin:10px 0 2px;letter-spacing:-.5px}
+.xm-hero .ttl{font-size:13px;opacity:.85}
+.xm-hero .tk{font-size:44px;font-weight:900;color:#ffd166;letter-spacing:-1px;margin:10px 0 0}
+.xm-hero .tk small{font-size:18px}
+.xm-hero .cmp{font-size:13px;opacity:.9;line-height:1.6}
+.xm-hero .lights{height:10px;margin:-22px -16px 12px;background:repeating-linear-gradient(90deg,#ffd166 0 6px,transparent 6px 18px,#ef476f 18px 24px,transparent 24px 36px,#06d6a0 36px 42px,transparent 42px 54px,#118ab2 54px 60px,transparent 60px 72px);border-radius:0 0 50% 50%/0 0 100% 100%;animation:blink 1.6s steps(2) infinite}
+@keyframes blink{50%{filter:hue-rotate(120deg) brightness(1.3)}}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:6px 0 4px}
+.podium .p{flex:1;max-width:120px;text-align:center}
+.podium .p .nm{font-weight:800;font-size:15px;margin:4px 0 2px}
+.podium .p .kk{font-size:12px;color:var(--mut);margin-bottom:6px}
+.podium .p .blk{border-radius:10px 10px 0 0;color:#fff;font-size:26px;font-weight:900;display:flex;align-items:flex-start;justify-content:center;padding-top:6px}
+.podium .g1 .blk{height:96px;background:linear-gradient(180deg,#f4c430,#d4a017)}
+.podium .g2 .blk{height:70px;background:linear-gradient(180deg,#c9d1d9,#9aa5b1)}
+.podium .g3 .blk{height:52px;background:linear-gradient(180deg,#e09a5b,#b8733a)}
+.podium .p .em{font-size:30px}
+.yr .rk .who .mini div{background:linear-gradient(90deg,#d62839,#1f7a4d)}
+.yr .rk .km{color:#b3122e}
+.awards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.aw{background:linear-gradient(160deg,#fff5f5,#f1fbf5);border:1px solid #f1e3e3;border-radius:14px;padding:12px}
+.aw:last-child:nth-child(odd){grid-column:span 2;text-align:center}
+.aw .e{font-size:26px}
+.aw .t{font-size:12px;color:var(--mut);margin-top:2px}
+.aw .w{font-size:16px;font-weight:800;color:#1f2533;margin-top:4px}
+.aw .d{font-size:12px;color:#b3122e;font-weight:700}
+.xm-months .c .b{background:linear-gradient(180deg,#d62839,#1f7a4d)}
+.xm-months .c.top .b{background:linear-gradient(180deg,#ffd166,#f4a300)}
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.gal img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;display:block;background:#eee}
+.gal img.wide{grid-column:span 2;aspect-ratio:16/9}
+.gal .ph{grid-column:span 2;border:2px dashed #e3c6c6;border-radius:14px;padding:22px;text-align:center;color:var(--mut);font-size:13px;line-height:1.6}
+.xm-msg{text-align:center;font-size:14px;line-height:1.7;color:#1f2533}
+.xm-msg b{color:#b3122e}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:3500;display:none;align-items:center;justify-content:center}
+#lb img{max-width:96%;max-height:90%;border-radius:8px}
 </style>
 </head>
-<body>
+<body class="xmas">
+<div id="snow"></div>
 <div id="loading"><div class="g">🌏</div><div style="margin-top:12px">기록을 불러오는 중…</div></div>
 <header>
   <h1>🌏 지구한바퀴</h1>
@@ -94,6 +140,38 @@ input:focus,select:focus{outline:2px solid var(--or2);border-color:transparent}
 <main>
   <!-- 홈 -->
   <section class="page on" id="p-home">
+    <!-- ===== 2026 연말 결산 특집 ===== -->
+    <div id="xmas">
+    <div class="card xm-hero">
+      <div class="lights"></div>
+      <div style="font-size:40px">🎅🎄🏃</div>
+      <div class="tag">2026 연말 러닝 결산</div>
+      <h2>Merry Christmas, 지구한바퀴!</h2>
+      <div class="ttl">올해 우리가 함께 달린 거리</div>
+      <div class="tk" id="x-tot">0<small>km</small></div>
+      <div class="cmp" id="x-cmp"></div>
+    </div>
+    <div class="card" id="x-galcard">
+      <h2>📸 2026 우리들의 순간</h2>
+      <div class="gal" id="x-gal"></div>
+    </div>
+    <div class="card yr">
+      <h2>🏆 2026 올해의 러너</h2>
+      <div class="podium" id="x-pod"></div>
+      <div id="x-list" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <h2>🎁 연말 시상식</h2>
+      <div class="awards" id="x-aw"></div>
+    </div>
+    <div class="card">
+      <h2>📅 2026 월별 우리 팀 거리 (km)</h2>
+      <div class="months xm-months" id="x-mon"></div>
+      <div class="hint" id="x-monhint"></div>
+    </div>
+    <div class="card xm-msg" id="x-msg"></div>
+    </div>
+    <!-- ===== 특집 끝 ===== -->
     <div class="card">
       <h2>지구 한 바퀴 진행률</h2>
       <div class="big" id="pct">0<small>%</small></div>
@@ -199,6 +277,7 @@ input:focus,select:focus{outline:2px solid var(--or2);border-color:transparent}
   <button data-p="me" onclick="go('me')"><span class="i">🙋</span>내 기록</button>
 </nav>
 <div id="toast"></div>
+<div id="lb" onclick="this.style.display='none'"><img id="lb-img" alt=""></div>
 
 <script>
 var EARTH = 40075;
@@ -305,7 +384,7 @@ function dist(a,b){ // 대권거리 km
 
 /* ---------- 화면 그리기 ---------- */
 function renderAll(){
-  fillNames();renderHome();renderRankTabs();renderRank();renderMe();
+  fillNames();renderXmas();renderHome();renderRankTabs();renderRank();renderMe();
 }
 function renderHome(){
   var rs=DATA.records, tot=sumKm(rs);
@@ -434,6 +513,64 @@ function renderMe(){
   $('m-chart').innerHTML=cols.map(function(c){return '<div class="c"><div class="k">'+(c[1]?fmt(c[1],0):'')+'</div><div class="b" style="height:'+(max?c[1]/max*85:0)+'%"></div><div class="t">'+c[0]+'월</div></div>'}).join('');
   $('m-feed').innerHTML=feedHtml(mine.slice(0,10),false);
 }
+
+
+/* ===== 2026 연말 결산 · 크리스마스 특집 설정 ===== */
+var XMAS_YEAR = 2026;        // 결산할 해
+var XMAS_ON = true;          // 특집을 끄려면 false 로 바꾸세요
+// 사진: photos 폴더에 올린 파일 이름을 여기에 적어 주세요. (예: 'photos/1.jpg')
+var XMAS_PHOTOS = [];
+
+function renderXmas(){
+  if(!XMAS_ON){$('xmas').style.display='none';document.body.classList.remove('xmas');return}
+  var Y=String(XMAS_YEAR), rs=inRange(Y+'-01-01',Y+'-12-31'), tot=sumKm(rs), rk=ranking(rs);
+  $('x-tot').innerHTML=fmt(tot,1)+'<small>km</small>';
+  $('x-cmp').innerHTML='지구 둘레의 <b>'+fmt(tot/EARTH*100,1)+'%</b> · 서울↔부산 <b>'+fmt(tot/SEOUL_BUSAN,1)+'번</b><br>마라톤 풀코스 <b>'+fmt(Math.floor(tot/MARATHON),0)+'회</b> · 기록 <b>'+fmt(rs.length,0)+'건</b> · '+fmt(sumKcal(rs)/10000,1)+'만 kcal 🔥';
+
+  // 시상대
+  var medal=['🥇','🥈','🥉'],cls=['g1','g2','g3'],order=[1,0,2];
+  $('x-pod').innerHTML=order.filter(function(i){return rk[i]}).map(function(i){var o=rk[i];
+    return '<div class="p '+cls[i]+'"><div class="em">'+medal[i]+'</div><div class="nm">'+esc(o.n)+'</div><div class="kk">'+fmt(o.km)+'km</div><div class="blk">'+(i+1)+'</div></div>'}).join('');
+
+  // 사람별 1년 거리
+  var max=rk.length?rk[0].km:1;
+  $('x-list').innerHTML=rk.length?rk.map(function(o){
+    var ms={};rs.forEach(function(r){if(r.n===o.n&&r.km>0)ms[r.d.slice(5,7)]=1});
+    return '<div class="rk"><div class="n">'+(o.rank<=3?medal[o.rank-1]:o.rank)+'</div><div class="who"><b>'+esc(o.n)+'</b> <span style="color:#8a93a6;font-size:12px">'+Object.keys(ms).length+'개월 · '+fmt(tot?o.km/tot*100:0,1)+'%</span><div class="mini"><div style="width:'+(max>0?o.km/max*100:0)+'%"></div></div></div><div class="km">'+fmt(o.km)+'km<small>하루 평균 '+fmt(o.km/365,2)+'km</small></div></div>'}).join('')
+    :'<div class="hint">'+Y+'년 기록이 아직 없어요.</div>';
+
+  // 월별 팀 거리 + 사람별 월 기록
+  var mon=[],pm={},mmax=0,best=0;
+  for(var m=1;m<=12;m++){var k=Y+'-'+pad(m);var s=sumKm(rs.filter(function(r){return r.d.slice(0,7)===k}));mon.push(s);if(s>mmax){mmax=s;best=m}}
+  rs.forEach(function(r){var k=r.n+'|'+r.d.slice(5,7);pm[k]=(pm[k]||0)+r.km});
+  $('x-mon').innerHTML=mon.map(function(v,i){return '<div class="c'+(i+1===best?' top':'')+'"><div class="k">'+(v?fmt(v,0):'')+'</div><div class="b" style="height:'+(mmax?v/mmax*85:0)+'%"></div><div class="t">'+(i+1)+'월</div></div>'}).join('');
+  $('x-monhint').textContent=best?('가장 많이 달린 달은 '+best+'월 ('+fmt(mmax,0)+'km)! 노란 막대예요. 월 평균 '+fmt(tot/Math.max(1,mon.filter(function(v){return v>0}).length),0)+'km'):'';
+
+  // 시상식: 모두에게 하나씩 (연말 선물 🎁)
+  var aw=[],titles=[['👑','올해의 러너'],['🚀','질주상'],['🌟','반짝반짝 성장상'],['🎁','함께해서 고마워상']];
+  rk.forEach(function(o,i){
+    var bm=0,bv=0,ac=0;for(var m=1;m<=12;m++){var v=pm[o.n+'|'+pad(m)]||0;if(v>0)ac++;if(v>bv){bv=v;bm=m}}
+    var t=titles[Math.min(i,titles.length-1)];
+    aw.push([t[0],t[1],o.n,fmt(o.km)+'km · '+ac+'개월'+(bm?'<br>최고의 달 '+bm+'월 '+fmt(bv,0)+'km':'')]);
+  });
+  if(best)aw.push(['🎄','우리 팀 최고의 달',best+'월',fmt(mmax,0)+'km']);
+  $('x-aw').innerHTML=aw.map(function(a){return '<div class="aw"><div class="e">'+a[0]+'</div><div class="t">'+a[1]+'</div><div class="w">'+esc(a[2])+'</div><div class="d">'+a[3]+'</div></div>'}).join('');
+
+  // 사진
+  $('x-gal').innerHTML=XMAS_PHOTOS.length?XMAS_PHOTOS.map(function(p,i){return '<img src="'+esc(p)+'" loading="lazy" alt="2026 사진 '+(i+1)+'"'+(i===0&&XMAS_PHOTOS.length%2===1?' class="wide"':'')+' onclick="$(\'lb-img\').src=this.src;$(\'lb\').style.display=\'flex\'">'}).join('')
+    :'<div class="ph">📷 올해 함께 달린 사진이 곧 여기에 올라와요!</div>';
+
+  // 마무리 인사
+  var left=EARTH-(sumKm(DATA.records)%EARTH);
+  $('x-msg').innerHTML='🎄 올 한 해 함께 달려 주셔서 고마워요!<br><b>'+(XMAS_YEAR+1)+'년</b>에도 지구 한 바퀴까지 남은 <b>'+fmt(left,0)+'km</b>, 같이 달려요! 🏃‍♀️🏃‍♂️<br><span style="font-size:12px;color:#8a93a6">Merry Christmas & Happy New Year ✨</span>';
+}
+function makeSnow(){
+  if(!XMAS_ON||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+  var h='',f=['❄','❅','❆','•'];
+  for(var i=0;i<28;i++){h+='<i style="left:'+(Math.random()*100)+'%;font-size:'+(8+Math.random()*12)+'px;animation-duration:'+(7+Math.random()*9)+'s;animation-delay:-'+(Math.random()*15)+'s">'+f[i%4]+'</i>'}
+  $('snow').innerHTML=h;
+}
+makeSnow();
 
 $('f-name').addEventListener('change',function(){$('f-newname').style.display=this.value==='__new'?'block':'none'});
 window.addEventListener('load',load);
