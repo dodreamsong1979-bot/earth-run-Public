@@ -453,8 +453,10 @@ function submitRec(){
     window.DEMO_DATA.records.push([date,name,state.type,km,kcal||0]); done(window.DEMO_DATA);
   }
 }
-/* ---------- 사진으로 자동 입력 (OCR, 브라우저 안에서 무료로 처리) ---------- */
-var OCR={items:[],worker:null,busy:false,queue:[],seq:0};
+/* ---------- 사진으로 자동 입력 (OCR) ----------
+   ① 먼저 구글 드라이브 글자 읽기(Apps Script 서버, 무료·빠름·한글 잘 읽음)
+   ② 서버가 안 되면 예전처럼 휴대폰 안에서 Tesseract로 읽기 */
+var OCR={items:[],worker:null,busy:0,queue:[],seq:0,serverOff:false};
 var OCR_LIB='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
 function ocrLoadLib(){
   if(window.Tesseract)return Promise.resolve();
@@ -480,11 +482,16 @@ function ocrFiles(files){
   ocrRender();ocrNext();
 }
 function ocrNext(){
-  if(OCR.busy||!OCR.queue.length){if(!OCR.busy)ocrDone();return}
-  var it=OCR.queue.shift();OCR.busy=true;it.st='run';ocrRender();
+  // 서버로 읽을 땐 3장까지 한꺼번에, 휴대폰 안에서 읽을 땐 1장씩
+  var max=window.API_URL&&!OCR.serverOff?3:1;
+  if(!OCR.queue.length){if(!OCR.busy)ocrDone();return}
+  if(OCR.busy>=max)return;
+  var it=OCR.queue.shift();OCR.busy++;it.st='run';ocrRender();
   ocrRead(it).then(function(r){
+    if(OCR.items.indexOf(it)<0)return;
     it.st=r.km?'ok':'fail';it.km=r.km?String(r.km):'';it.kcal=r.kcal;it.date=r.date;it.tx=r.text;it.guess=r.guess;
-  }).catch(function(e){it.st='fail';it.msg=e.message||String(e)}).then(function(){OCR.busy=false;ocrRender();ocrApply();ocrNext()});
+  }).catch(function(e){it.st='fail';it.msg=e.message||String(e)}).then(function(){OCR.busy--;ocrRender();ocrApply();ocrNext()});
+  ocrNext();
 }
 function ocrDone(){
   var ok=OCR.items.filter(function(i){return i.st==='ok'});
@@ -510,7 +517,35 @@ function ocrCanvases(im){
   var cm=document.createElement('canvas');cm.width=w;cm.height=h;cm.getContext('2d').putImageData(m,0,0);
   return [cg,cm];
 }
+// 구글 드라이브로 읽기: 사진을 작게 줄여(긴 쪽 1600px) 서버에 보내면 글자를 돌려줘요
+function ocrB64(file){
+  return ocrImg(file).then(function(im){
+    var W=im.naturalWidth,H=im.naturalHeight,sc=Math.min(1,1600/Math.max(W,H));
+    var c=document.createElement('canvas');c.width=Math.round(W*sc);c.height=Math.round(H*sc);
+    var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+    return c.toDataURL('image/jpeg',0.88).split(',')[1];
+  });
+}
+function ocrServer(it){
+  return ocrB64(it.file).then(function(b64){
+    var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},30000);
+    return fetch(window.API_URL,{method:'POST',body:JSON.stringify({api:'ocr',image:b64,mime:'image/jpeg'}),signal:ctl&&ctl.signal})
+      .then(function(r){return r.json()})
+      .then(function(d){clearTimeout(tm);if(!d||d.error||typeof d.text!=='string')throw new Error((d&&d.error)||'no text');return d.text},
+            function(e){clearTimeout(tm);throw e});
+  });
+}
 function ocrRead(it){
+  if(window.API_URL&&!OCR.serverOff){
+    return ocrServer(it).then(function(text){return ocrParse(text)},function(e){
+      // 서버에 아직 사진 읽기 기능이 없으면(예전 버전) 다음부턴 바로 휴대폰 안에서 읽어요
+      if(/이름|name/i.test(String(e&&e.message)))OCR.serverOff=true;
+      return ocrLocal(it);
+    });
+  }
+  return ocrLocal(it);
+}
+function ocrLocal(it){
   return Promise.all([ocrImg(it.file),ocrWorker()]).then(function(a){
     var cs=ocrCanvases(a[0]),w=a[1],best=null,texts=[];
     var step=function(i){
@@ -542,13 +577,14 @@ function ocrParse(text){
     if(!out.km)out.km=pick(lines);
     out.guess=!!out.km;out.score=out.km?1:0;
   }
-  if((m=t.match(/(\d{2,4})\s*(?:kcal|cal)(?![a-z])/i)))out.kcal=+m[1];
+  if((m=t.match(/(\d{2,4})\s*(?:칼로리\s*\(?\s*)?(?:kcal|cal)(?![a-z])/i)))out.kcal=+m[1];
+  else if((m=t.match(/(?:^|\n)\s*(\d{2,4})\s*\n[^\n]{0,12}(?:칼로리|kcal|calories)/i)))out.kcal=+m[1];
   if((m=t.match(/(20\d{2})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/))){var mo=+m[2],dd=+m[3];if(mo>=1&&mo<=12&&dd>=1&&dd<=31)out.date=m[1]+'-'+pad(mo)+'-'+pad(dd)}
   return out;
 }
 function ocrRender(){
   $('ocr-list').innerHTML=OCR.items.map(function(it){
-    var tx=it.st==='wait'?'기다리는 중…':it.st==='run'?'<span class="ocr-spin"></span>사진을 읽는 중… (처음엔 10초쯤 걸려요)':
+    var tx=it.st==='wait'?'기다리는 중…':it.st==='run'?'<span class="ocr-spin"></span>사진을 읽는 중…':
       it.st==='ok'?'<b>거리를 읽었어요</b>'+(it.guess?' · 맞는지 꼭 확인해 주세요':'')+'<br>날짜 '+(it.date?shortDate(it.date):'오늘')+' · '+fmt(ocrKcal(it),0)+'kcal'+(it.kcal?'':' (추정)'):
       '<b>거리를 못 찾았어요</b><br>'+(it.msg?esc(it.msg):'오른쪽 칸에 직접 적어 주세요');
     return '<div class="ocr-it"><img src="'+it.url+'" alt="" onclick="$(\'lb-img\').src=this.src;$(\'lb\').style.display=\'flex\'"><div class="tx">'+tx+'</div>'+
