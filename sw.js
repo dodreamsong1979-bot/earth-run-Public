@@ -1,5 +1,5 @@
 // 지구한바퀴: 앱 화면만 저장해 두고, 기록 데이터는 항상 새로 불러옵니다.
-const CACHE = 'earth-run-v9-ocr';
+const CACHE = 'earth-run-v10-hike';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
