@@ -120,13 +120,14 @@ body.xmas header h1:after{content:" 🌅"}
 .xm-hero .tk small{font-size:18px}
 .xm-hero .cmp{font-size:13px;opacity:.9;line-height:1.6}
 .podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:6px 0 4px}
-.podium .p{flex:1;max-width:120px;text-align:center}
+.podium .p{flex:1;min-width:0;max-width:120px;text-align:center}
 .podium .p .nm{font-weight:800;font-size:15px;margin:4px 0 2px}
 .podium .p .kk{font-size:12px;color:var(--mut);margin-bottom:6px}
 .podium .p .blk{border-radius:10px 10px 0 0;color:#fff;font-size:26px;font-weight:900;display:flex;align-items:flex-start;justify-content:center;padding-top:6px}
 .podium .g1 .blk{height:96px;background:linear-gradient(180deg,#f4c430,#d4a017)}
 .podium .g2 .blk{height:70px;background:linear-gradient(180deg,#c9d1d9,#9aa5b1)}
 .podium .g3 .blk{height:52px;background:linear-gradient(180deg,#e09a5b,#b8733a)}
+.podium .g4 .blk{height:38px;background:linear-gradient(180deg,#8fb3a0,#5f8a74)}
 .podium .p .em{font-size:30px}
 .yr .rk .who .mini div{background:linear-gradient(90deg,#f0923a,#16325c)}
 .yr .rk .km{color:#b3122e}
@@ -884,10 +885,10 @@ function renderXmas(){
   $('x-tot').innerHTML=fmt(tot,1)+'<small>km</small>';
   $('x-cmp').innerHTML='지구 둘레의 <b>'+fmt(tot/EARTH*100,1)+'%</b> · 서울↔부산 <b>'+fmt(tot/SEOUL_BUSAN,1)+'번</b><br>마라톤 풀코스 <b>'+fmt(Math.floor(tot/MARATHON),0)+'회</b> · 기록 <b>'+fmt(rs.length,0)+'건</b> · '+fmt(sumKcal(rs)/10000,1)+'만 kcal 🔥';
 
-  // 시상대
-  var medal=['🥇','🥈','🥉'],cls=['g1','g2','g3'],order=[1,0,2];
+  // 시상대 (4위까지: 2·1·3·4위 순서로 세움)
+  var medal=['🥇','🥈','🥉'],cls=['g1','g2','g3','g4'],order=[1,0,2,3];
   $('x-pod').innerHTML=order.filter(function(i){return rk[i]}).map(function(i){var o=rk[i];
-    return '<div class="p '+cls[i]+'"><div class="em">'+medal[i]+'</div><div class="nm">'+esc(o.n)+'</div><div class="kk">'+fmt(o.km)+'km</div><div class="blk">'+(i+1)+'</div></div>'}).join('');
+    return '<div class="p '+cls[i]+'"><div class="em">'+(medal[i]||'🏅')+'</div><div class="nm">'+esc(o.n)+'</div><div class="kk">'+fmt(o.km)+'km</div><div class="blk">'+(i+1)+'</div></div>'}).join('');
 
   // 사람별 1년 거리
   var max=rk.length?rk[0].km:1;
