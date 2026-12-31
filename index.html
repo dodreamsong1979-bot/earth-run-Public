@@ -894,8 +894,8 @@ function renderXmas(){
   $('x-tot').innerHTML=fmt(tot,1)+'<small>km</small>';
   $('x-cmp').innerHTML='지구 둘레의 <b>'+fmt(tot/EARTH*100,1)+'%</b> · 서울↔부산 <b>'+fmt(tot/SEOUL_BUSAN,1)+'번</b><br>마라톤 풀코스 <b>'+fmt(Math.floor(tot/MARATHON),0)+'회</b> · 기록 <b>'+fmt(rs.length,0)+'건</b> · '+fmt(sumKcal(rs)/10000,1)+'만 kcal 🔥';
 
-  // 시상대 (4위까지: 2·1·3·4위 순서로 세움)
-  var medal=['🥇','🥈','🥉'],cls=['g1','g2','g3','g4'],order=[1,0,2,3];
+  // 시상대 (왼쪽부터 4·2·3·1위 자리, TJ 요청)
+  var medal=['🥇','🥈','🥉'],cls=['g1','g2','g3','g4'],order=[3,1,2,0];
   $('x-pod').innerHTML=order.filter(function(i){return rk[i]}).map(function(i){var o=rk[i];
     return '<div class="p '+cls[i]+'"><div class="em">'+(medal[i]||'🏅')+'</div><div class="nm">'+esc(o.n)+'</div><div class="kk">'+fmt(o.km)+'km</div><div class="blk">'+(i+1)+'</div></div>'}).join('');
 
