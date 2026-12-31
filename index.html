@@ -150,6 +150,11 @@ body.xmas header h1:after{content:" 🌅"}
 .gal img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;display:block;background:#eee}
 .gal img.wide{grid-column:span 2;aspect-ratio:16/9}
 .gal .ph{grid-column:span 2;border:2px dashed #e3c6c6;border-radius:14px;padding:22px;text-align:center;color:var(--mut);font-size:13px;line-height:1.6}
+.kinds{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.kinds span{background:#eef2f8;color:#1f2533;border-radius:14px;padding:4px 10px;font-size:12px;white-space:nowrap}
+.xm-hero .kinds{justify-content:center}
+.xm-hero .kinds span{background:rgba(255,255,255,.18);color:#fff}
+.rk .who .kd{font-size:11px;color:var(--mut);margin-top:4px;line-height:1.5}
 .xm-msg{text-align:center;font-size:14px;line-height:1.7;color:#1f2533}
 .xm-msg b{color:#b3122e}
 
@@ -241,11 +246,12 @@ nav{z-index:1001}
       <div class="rc-cr" id="x-rccr"></div>
     </div>
     <div class="card xm-hero">
-      <div class="tag">2026 러닝 결산</div>
-      <h2>2026년, 함께 달린 한 해</h2>
-      <div class="ttl">우리가 함께 달린 거리</div>
+      <div class="tag">2026 운동 결산</div>
+      <h2>2026년, 함께 움직인 한 해</h2>
+      <div class="ttl">달리기·걷기·등산·수영 모두 더한 거리</div>
       <div class="tk" id="x-tot">0<small>km</small></div>
-      <div class="cmp" id="x-cmp"></div>
+      <div class="kinds" id="x-kinds"></div>
+      <div class="cmp" id="x-cmp" style="margin-top:10px"></div>
     </div>
     <div class="card yr">
       <h2>🏆 2026 올해의 러너</h2>
@@ -273,6 +279,8 @@ nav{z-index:1001}
       <div class="bar"><div id="pbar" style="width:0"></div></div>
       <div class="row"><span id="tot">0 km</span><span>목표 40,075 km</span></div>
       <div class="row" style="margin-top:4px"><span id="remain"></span><span id="lap"></span></div>
+      <div class="kinds" id="kinds"></div>
+      <div class="hint">달리기·걷기·등산·수영 등 기록한 모든 운동의 거리를 더해요.</div>
     </div>
     <div class="card">
       <h2>지금 우리는 어디쯤?</h2>
@@ -667,6 +675,19 @@ function confirmBig(km){toast('거리가 너무 커요 ('+fmt(km)+'km). 단위�
 /* ---------- 계산 ---------- */
 function sumKm(rs){var s=0;rs.forEach(function(r){s+=r.km});return s}
 function sumKcal(rs){var s=0;rs.forEach(function(r){s+=r.kcal});return s}
+// 종목별 거리: 합계에는 모든 종목이 들어가고, 화면에 나눠 보여줄 때만 써요
+var KINDS=[['🏃','걷기·달리기',/걷기|달리기|런닝|러닝/],['⛰️','등산',/등산|하이킹|산행/],['🏊','수영',/수영/],['🚴','자전거',/자전거/],['✨','기타',/./]];
+function kindOf(t){
+  t=String(t||'');
+  if(KINDS[1][2].test(t))return 1; // '하이킹,걷기'처럼 섞이면 등산으로
+  for(var i=0;i<KINDS.length;i++)if(KINDS[i][2].test(t))return i;
+  return KINDS.length-1;
+}
+function kindParts(rs){
+  var a=KINDS.map(function(){return 0});rs.forEach(function(r){a[kindOf(r.t)]+=r.km});
+  return a.map(function(v,i){return v>0?KINDS[i][0]+' '+KINDS[i][1]+' '+fmt(v)+'km':''}).filter(Boolean);
+}
+function kindHtml(rs){return kindParts(rs).map(function(x){return '<span>'+x+'</span>'}).join('')}
 function inRange(from,to){return DATA.records.filter(function(r){return r.d>=from&&r.d<=to})}
 function latestMonth(){var m='';DATA.records.forEach(function(r){if(r.d.slice(0,7)>m)m=r.d.slice(0,7)});return m||monthKey(new Date())}
 function mLabel(k){return (+k.slice(5,7))+'월'}
@@ -698,6 +719,7 @@ function renderHome(){
   $('tot').textContent=fmt(tot)+' km';
   $('remain').textContent=laps>0?'':'남은 거리 '+fmt(EARTH-tot,0)+' km';
   $('lap').textContent=laps>0?('🎉 '+laps+'바퀴 완주! '+(laps+1)+'바퀴째 진행 중'):'';
+  $('kinds').innerHTML=kindHtml(rs);
   $('hsub').textContent='누적 '+fmt(tot)+'km · 업데이트 '+ymd(new Date());
 
   var today=new Date(), start=parseYmd(START);
@@ -882,7 +904,7 @@ var XMAS_ON = true;          // 특집을 끄려면 false 로 바꾸세요
 // 작가·라이선스·원본 표시는 사진 무료 사용 조건이라 지우면 안 돼요.
 var XMAS_PHOTOS = [
   ['photos/ny1-montblanc.jpg','Happy New Year 2027 🌅','새해에도 한 걸음씩, 함께 걸어가요','','Duc De Salier','by/3.0','https://commons.wikimedia.org/wiki/File:The_Way_To_Mont_Blanc_(44081704).jpeg'],
-  ['photos/ny2-babiagora.jpg','눈보라도 함께라면','2026년에 <b>{tot}km</b>를 함께 달린 우리예요','','Jakub Hałun','by-sa/4.0','https://commons.wikimedia.org/wiki/File:Babia_G%C3%B3ra_-_wsch%C3%B3d_s%C5%82o%C5%84ca,_20230304_0628_3071.jpg'],
+  ['photos/ny2-babiagora.jpg','눈보라도 함께라면','2026년에 <b>{tot}km</b>를 함께 달리고, 걷고, 오른 우리예요','','Jakub Hałun','by-sa/4.0','https://commons.wikimedia.org/wiki/File:Babia_G%C3%B3ra_-_wsch%C3%B3d_s%C5%82o%C5%84ca,_20230304_0628_3071.jpg'],
   ['photos/ny3-iceland.jpg','새해, 새 다짐','올해의 목표를 떠올리며 천천히, 꾸준히','','Hafsteinn Robertsson','by/2.0','https://commons.wikimedia.org/wiki/File:Winter_solstice_(15885503199).jpg'],
   ['photos/ny4-manaslu.jpg','2027년, 더 높이!','한 발 한 발 오르면 정상이 보여요','','Martin (camptocamp)','by/3.0','https://commons.wikimedia.org/wiki/File:Climber_Summit_Manaslu_8163m.jpg'],
   ['photos/ny5-montsvalin.jpg','다시, 출발!','지구 한 바퀴까지 남은 <b>{left}km</b>, 같이 가요','','0x010C','by-sa/4.0','https://commons.wikimedia.org/wiki/File:2016-12_Monts_Valin_winter_-_sunset_17.jpg']
@@ -892,6 +914,7 @@ function renderXmas(){
   if(!XMAS_ON){$('xmas').style.display='none';document.body.classList.remove('xmas');return}
   var Y=String(XMAS_YEAR), rs=inRange(Y+'-01-01',Y+'-12-31'), tot=sumKm(rs), rk=ranking(rs);
   $('x-tot').innerHTML=fmt(tot,1)+'<small>km</small>';
+  $('x-kinds').innerHTML=kindHtml(rs);
   $('x-cmp').innerHTML='지구 둘레의 <b>'+fmt(tot/EARTH*100,1)+'%</b> · 서울↔부산 <b>'+fmt(tot/SEOUL_BUSAN,1)+'번</b><br>마라톤 풀코스 <b>'+fmt(Math.floor(tot/MARATHON),0)+'회</b> · 기록 <b>'+fmt(rs.length,0)+'건</b> · '+fmt(sumKcal(rs)/10000,1)+'만 kcal 🔥';
 
   // 시상대 (왼쪽부터 4·2·3·1위 자리, TJ 요청)
@@ -903,7 +926,7 @@ function renderXmas(){
   var max=rk.length?rk[0].km:1;
   $('x-list').innerHTML=rk.length?rk.map(function(o){
     var ms={};rs.forEach(function(r){if(r.n===o.n&&r.km>0)ms[r.d.slice(5,7)]=1});
-    return '<div class="rk"><div class="n">'+(o.rank<=3?medal[o.rank-1]:o.rank)+'</div><div class="who"><b>'+esc(o.n)+'</b> <span style="color:#8a93a6;font-size:12px">'+Object.keys(ms).length+'개월 · '+fmt(tot?o.km/tot*100:0,1)+'%</span><div class="mini"><div style="width:'+(max>0?o.km/max*100:0)+'%"></div></div></div><div class="km">'+fmt(o.km)+'km<small>하루 평균 '+fmt(o.km/365,2)+'km</small></div></div>'}).join('')
+    return '<div class="rk"><div class="n">'+(o.rank<=3?medal[o.rank-1]:o.rank)+'</div><div class="who"><b>'+esc(o.n)+'</b> <span style="color:#8a93a6;font-size:12px">'+Object.keys(ms).length+'개월 · '+fmt(tot?o.km/tot*100:0,1)+'%</span><div class="mini"><div style="width:'+(max>0?o.km/max*100:0)+'%"></div></div><div class="kd">'+kindParts(rs.filter(function(r){return r.n===o.n})).join(' · ')+'</div></div><div class="km">'+fmt(o.km)+'km<small>하루 평균 '+fmt(o.km/365,2)+'km</small></div></div>'}).join('')
     :'<div class="hint">'+Y+'년 기록이 아직 없어요.</div>';
 
   // 월별 팀 거리 + 사람별 월 기록
@@ -911,7 +934,7 @@ function renderXmas(){
   for(var m=1;m<=12;m++){var k=Y+'-'+pad(m);var s=sumKm(rs.filter(function(r){return r.d.slice(0,7)===k}));mon.push(s);if(s>mmax){mmax=s;best=m}}
   rs.forEach(function(r){var k=r.n+'|'+r.d.slice(5,7);pm[k]=(pm[k]||0)+r.km});
   $('x-mon').innerHTML=mon.map(function(v,i){return '<div class="c'+(i+1===best?' top':'')+'"><div class="k">'+(v?fmt(v,0):'')+'</div><div class="b" style="height:'+(mmax?v/mmax*85:0)+'%"></div><div class="t">'+(i+1)+'월</div></div>'}).join('');
-  $('x-monhint').textContent=best?('가장 많이 달린 달은 '+best+'월 ('+fmt(mmax,0)+'km)! 노란 막대예요. 월 평균 '+fmt(tot/Math.max(1,mon.filter(function(v){return v>0}).length),0)+'km'):'';
+  $('x-monhint').textContent=best?('가장 많이 움직인 달은 '+best+'월 ('+fmt(mmax,0)+'km)! 노란 막대예요. 월 평균 '+fmt(tot/Math.max(1,mon.filter(function(v){return v>0}).length),0)+'km'):'';
 
   // 시상식: 모두에게 하나씩 (연말 선물 🎁)
   var aw=[],titles=[['👑','올해의 러너'],['🚀','질주상'],['🌟','반짝반짝 성장상'],['🎁','함께해서 고마워상']];
@@ -935,7 +958,7 @@ function renderXmas(){
   }
 
   // 마무리 인사
-  $('x-msg').innerHTML='🌅 2026년 한 해 함께 달려 주셔서 고마워요!<br><b>'+(XMAS_YEAR+1)+'년</b>에도 지구 한 바퀴까지 남은 <b>'+fmt(left,0)+'km</b>, 같이 달려요! 🏃‍♀️🏃‍♂️<br><span style="font-size:12px;color:#8a93a6">새해 복 많이 받으세요 ✨</span>';
+  $('x-msg').innerHTML='🌅 2026년 한 해 함께 달리고, 걷고, 올라 주셔서 고마워요!<br><b>'+(XMAS_YEAR+1)+'년</b>에도 지구 한 바퀴까지 남은 <b>'+fmt(left,0)+'km</b>, 같이 달려요! 🏃‍♀️🏃‍♂️<br><span style="font-size:12px;color:#8a93a6">새해 복 많이 받으세요 ✨</span>';
 }
 var RC={i:0,h:null,paused:false,ms:4500};
 function rcShow(i){
