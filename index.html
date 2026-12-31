@@ -536,7 +536,7 @@ function ocrNext(){
   var it=OCR.queue.shift();OCR.busy++;it.st='run';ocrRender();
   ocrRead(it).then(function(r){
     if(OCR.items.indexOf(it)<0)return;
-    it.st=r.km?'ok':'fail';it.km=r.km?String(r.km):'';it.kcal=r.kcal;it.date=r.date;it.tx=r.text;it.guess=r.guess;
+    it.st=r.km?'ok':'fail';it.km=r.km?String(r.km):'';it.kcal=r.kcal;it.date=r.date;it.tx=r.text;it.guess=r.guess;it.sport=r.sport;
   }).catch(function(e){it.st='fail';it.msg=e.message||String(e)}).then(function(){OCR.busy--;ocrRender();ocrApply();ocrNext()});
   ocrNext();
 }
@@ -608,9 +608,30 @@ function ocrLocal(it){
   });
 }
 // 읽은 글자에서 거리(km), 칼로리, 날짜 찾기
+// 월간 통계 표처럼 '항목 이름'과 '숫자'가 따로따로 읽히는 화면: 순서대로 짝지어요
+// (예: 누적 러닝/누적 거리(km)/누적 시간/칼로리 … 이번 달 42/306.2/26:40:26/19,021)
+function ocrTable(text){
+  var L=String(text||'').replace(/\r/g,'').split('\n').map(function(x){return x.trim()}).filter(Boolean);
+  var isLab=function(x){return /^(누적\s*\S+|칼로리|평균\s*\S+(\s*\S+)?|거리|시간|총\s*\S+)$/.test(x)&&!/통계/.test(x)};
+  var anchor=-1;L.forEach(function(x,i){if(anchor<0&&/^(이번\s*달|this month)$/i.test(x))anchor=i});
+  if(anchor<0)return null;
+  var labs=[];L.forEach(function(x,i){if(i<anchor&&isLab(x)){var u=(L[i+1]||'').match(/^\((.*)\)$/);labs.push({s:x,unit:u?u[1].toLowerCase():''})}});
+  if(labs.length<3)return null;
+  var vals=[];for(var i=anchor+1;i<L.length;i++)if(/^\d[\d,.:'"″′]*$/.test(L[i]))vals.push(L[i]);
+  var num=function(v){return parseFloat(String(v).replace(/,(?=\d{3}(\D|$))/g,''))};
+  var out={};
+  labs.forEach(function(l,k){var v=vals[k];if(v==null)return;
+    if(/거리/.test(l.s)&&!/[:'"]/.test(v)&&!out.km){var n=num(v);out.km=l.unit==='m'?Math.round(n)/1000:l.unit==='mi'?Math.round(n*160.9)/100:n}
+    if(/칼로리/.test(l.s)&&!out.kcal&&/^[\d,]+$/.test(v))out.kcal=num(v);
+  });
+  return out.km>0?out:null;
+}
 function ocrParse(text){
-  var t=String(text||'').replace(/(^|\s)[iIl|](?=\s?\d)/g,'$11').replace(/(\d)\s*[,·•]\s*(\d)/g,'$1.$2').replace(/(\d)\s+\.\s*(\d)/g,'$1.$2');
+  // 천 단위 쉼표(19,021 / 13,177)는 그냥 숫자로, '5,13'처럼 뒤가 1~2자리면 소수점으로
+  var t=String(text||'').replace(/(^|\s)[iIl|](?=\s?\d)/g,'$11').replace(/(\d)\s*,\s*(\d{3})(?![\d.])/g,'$1$2').replace(/(\d)\s*[,·•]\s*(\d{1,2})(?!\d)/g,'$1.$2').replace(/(\d)\s+\.\s*(\d)/g,'$1.$2');
   var out={km:0,kcal:'',date:'',guess:false,text:text};
+  if(/수영|swim|pool|풀장/i.test(t))out.sport='수영';
+  var tb=ocrTable(text);
   // 'km/h'(속도)는 거리가 아니에요 → 뒤에 /h, h, /시 가 붙으면 빼요
   var m,re=/(^|[^\d:.'’"])(\d{1,3}|\d \d)(\s?\.\s?\d{1,2})?\s*(?:km|kn|krn|㎞|k\s?m|k|kilomet\w*|킬로미터|킬로)(?![a-z])(?!\s*(?:\/\s*(?:h|시)|h\b|per\b|\/\s*hr))/gi,c=[];
   var lab=-1,lm=t.search(/distance|거리|dist\b/i);if(lm>=0)lab=lm;
@@ -636,8 +657,14 @@ function ocrParse(text){
     if(!out.km)out.km=pick(lines);
     out.guess=!!out.km;out.score=out.km?1:0;
   }
-  if((m=t.match(/(\d{2,4})\s*(?:칼로리\s*\(?\s*)?(?:kcal|cal)(?![a-z])/i)))out.kcal=+m[1];
-  else if((m=t.match(/(?:^|\n)\s*(\d{2,4})\s*\n[^\n]{0,12}(?:칼로리|kcal|calories)/i)))out.kcal=+m[1];
+  // 수영처럼 m(미터) 단위만 있을 때: '1500m' → 1.5km
+  if(!out.km){var mm2=t.match(/(?:거리|distance)[^\d]{0,20}(\d{3,5})\s*(?:m|미터)(?![a-z\/])/i)||(out.sport?t.match(/(?:^|[^\d.])(\d{3,5})\s*(?:m|미터)(?![a-z\/])/i):null);
+    if(mm2&&+mm2[1]>=50&&+mm2[1]<=50000){out.km=Math.round(+mm2[1])/1000;out.score=2;out.guess=false}}
+  if(tb){out.km=tb.km;out.score=3;out.guess=false;if(tb.kcal)out.kcal=tb.kcal}
+  if(!out.kcal){
+    if((m=t.match(/(\d{2,5})\s*(?:칼로리\s*\(?\s*)?(?:kcal|cal)(?![a-z])/i)))out.kcal=+m[1];
+    else if((m=t.match(/(?:^|\n)\s*(\d{2,5})\s*\n[^\n]{0,12}(?:칼로리|kcal|calories)/i)))out.kcal=+m[1];
+  }
   if((m=t.match(/(20\d{2})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/))){var mo=+m[2],dd=+m[3];if(mo>=1&&mo<=12&&dd>=1&&dd<=31)out.date=m[1]+'-'+pad(mo)+'-'+pad(dd)}
   return out;
 }
@@ -669,6 +696,9 @@ function ocrApply(){
   $('f-kcal').value=kc>0?kc:'';
   // 날짜: 사진에 찍힌 날짜(여러 장이면 가장 최근), 없으면 오늘
   if(n)$('f-date').value=dates.length?dates.sort().pop():ymd(new Date());
+  // 사진이 전부 수영 기록이면 종목도 '수영'으로
+  var ok=OCR.items.filter(function(i){return parseFloat(i.km)>0});
+  if(ok.length&&ok.every(function(i){return i.sport==='수영'})){var b=Array.prototype.filter.call(document.querySelectorAll('#f-types .chip'),function(c){return c.textContent==='수영'})[0];if(b)pickType(b)}
 }
 function confirmBig(km){toast('거리가 너무 커요 ('+fmt(km)+'km). 단위를 확인해 주세요.',3000);return false}
 
