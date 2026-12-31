@@ -129,6 +129,12 @@ body.xmas header h1:after{content:" 🌅"}
 .podium .g3 .blk{height:52px;background:linear-gradient(180deg,#e09a5b,#b8733a)}
 .podium .g4 .blk{height:38px;background:linear-gradient(180deg,#8fb3a0,#5f8a74)}
 .podium .p .em{font-size:30px}
+/* 시상대 뒤 단체 사진 (사진을 바꾸려면 아래 HTML 의 photos/group.jpg 를 바꾸세요) */
+.yr-ph{border-radius:14px;overflow:hidden;background:#13294b;margin-top:4px}
+.yr-ph img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;object-position:50% 100%;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
+.yr-ph .podium{position:relative;margin:-64px 0 0;padding:0 8px}
+.yr-ph .podium .p .nm{color:#fff;text-shadow:0 1px 4px #000a}
+.yr-ph .podium .p .kk{color:#e3eaf5;text-shadow:0 1px 4px #000a}
 .yr .rk .who .mini div{background:linear-gradient(90deg,#f0923a,#16325c)}
 .yr .rk .km{color:#b3122e}
 .awards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -243,7 +249,10 @@ nav{z-index:1001}
     </div>
     <div class="card yr">
       <h2>🏆 2026 올해의 러너</h2>
-      <div class="podium" id="x-pod"></div>
+      <div class="yr-ph">
+        <img src="photos/group.jpg" alt="산에서 두 팔 벌려 함께 선 네 친구" loading="lazy">
+        <div class="podium" id="x-pod"></div>
+      </div>
       <div id="x-list" style="margin-top:8px"></div>
     </div>
     <div class="card">
